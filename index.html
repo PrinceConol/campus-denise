@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denise</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fbfbfc;--ink:#15171c;--mute:#7a8090;--line:#e6e8ee;--acc:#3347ff;--accink:#fff;--bad:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--ink:#eceef3;--mute:#8b92a3;--line:#23262e;--acc:#7b8bff;--accink:#0f1115;--bad:#ff8a7a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:24px 20px 96px}
+.top{display:flex;align-items:baseline;gap:16px;margin-bottom:20px}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0}
+h2{font-size:15px;font-weight:700;margin:28px 0 6px}
+.mute,#clock{color:var(--mute);font-size:14px}
+.sp{flex:1}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+nav button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--mute);margin-bottom:-1px}
+nav button[aria-current=true]{color:var(--ink);border-color:var(--acc);font-weight:500}
+button{font:inherit;background:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:500}
+button.g{border:0;padding:4px 8px;color:var(--mute)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}
+.f{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.f input[type=text],.f input:not([type]){flex:1 1 180px}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li span{flex:1;overflow-wrap:anywhere}
+.li.d span{color:var(--mute);text-decoration:line-through}
+.li small{color:var(--mute)}
+#log{min-height:40vh;max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 0 12px}
+.m{white-space:pre-wrap;overflow-wrap:anywhere;max-width:86%}
+.m.u{align-self:flex-end;background:var(--acc);color:var(--accink);padding:8px 14px;border-radius:14px 14px 2px 14px}
+.m.b{align-self:flex-start}
+#msgs{max-height:50vh;overflow-y:auto}
+#toast{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;gap:12px;align-items:center;max-width:90vw}
+#toast button{color:inherit;border-color:currentColor}
+#map{width:100%;display:block;border:1px solid var(--line);border-radius:10px;cursor:crosshair}
+.auth{max-width:340px;margin:12vh auto 0}
+.auth input{width:100%;margin-bottom:8px}
+.err{color:var(--bad);font-size:14px;min-height:22px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="auth" class="auth" hidden>
+  <h1>Denise</h1>
+  <p class="mute">Your campus assistant. Sign in to sync across devices.</p>
+  <input id="an" placeholder="Name (for new accounts)" autocomplete="name" aria-label="Name">
+  <input id="ae" type="email" placeholder="Email" autocomplete="email" aria-label="Email">
+  <input id="ap" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" aria-label="Password">
+  <p class="err" id="aerr" role="alert"></p>
+  <div class="f"><button class="p" id="in">Sign in</button><button id="up">Create account</button><button id="gg">Google</button></div>
+</section>
+
+<section id="app" hidden>
+  <div class="top"><h1>Denise</h1><span id="clock"></span><span class="sp"></span><span class="mute" id="online"></span><button class="g" id="out">Sign out</button></div>
+  <nav id="nav" aria-label="Sections"></nav>
+
+  <section data-v="Chat">
+    <div id="log" role="log" aria-live="polite"></div>
+    <form class="f" id="cf"><input id="ci" placeholder="Ask anything, or try 12 * (3 + 4)" aria-label="Message" autocomplete="off"><button class="p">Send</button></form>
+    <p class="mute">Say help to see what I can do.</p>
+  </section>
+
+  <section data-v="Tasks" hidden>
+    <form class="f" id="tf"><input id="tt" placeholder="New task" aria-label="Task"><input id="td" type="date" aria-label="Due date"><button class="p">Add</button></form>
+    <div id="tl"></div>
+    <h2>Reminders</h2>
+    <form class="f" id="rf"><input id="rt" placeholder="Remind me to…" aria-label="Reminder"><input id="ra" type="datetime-local" aria-label="When"><button class="p">Set</button></form>
+    <div id="rl"></div>
+    <p class="mute">Reminders ring while this page is open.</p>
+  </section>
+
+  <section data-v="Schedule" hidden>
+    <form class="f" id="sf">
+      <select id="sd" aria-label="Day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+      <input id="ss" type="time" value="08:00" aria-label="Start"><input id="se" type="time" value="09:30" aria-label="End">
+      <input id="sj" placeholder="Subject" aria-label="Subject"><input id="sr" placeholder="Room" aria-label="Room"><button class="p">Add class</button>
+    </form>
+    <div id="sl"></div>
+  </section>
+
+  <section data-v="Map" hidden>
+    <svg id="map" viewBox="0 0 300 200" role="img" aria-label="Campus sketch map"></svg>
+    <div class="f"><input id="mn" placeholder="Name a place, then tap the map" aria-label="Place name"></div>
+    <div id="pl"></div>
+    <p class="mute">A sketch you draw yourself. Ask “where is the library?” to highlight a pin.</p>
+  </section>
+
+  <section data-v="People" hidden>
+    <div id="msgs"></div>
+    <form class="f" id="mf"><input id="mi" placeholder="Message everyone" aria-label="Message everyone" autocomplete="off"><button class="p">Send</button></form>
+    <p class="err" id="merr"></p>
+  </section>
+</section>
+</main>
+<div id="toast" role="alert"><span id="tx"></span><button id="tc">Dismiss</button></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,signInWithPopup,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,deleteDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* Paste your Firebase web app config (Project settings > Your apps). */
+const cfg={apiKey:"PASTE_API_KEY",authDomain:"PASTE_PROJECT_ID.firebaseapp.com",projectId:"PASTE_PROJECT_ID",appId:"PASTE_APP_ID"};
+
+const $=id=>document.getElementById(id);
+function h(t,p,...k){const n=document.createElement(t);for(const a in p||{}){if(a==="class")n.className=p[a];else if(a.startsWith("on"))n[a]=p[a];else n.setAttribute(a,p[a])}k.flat().forEach(c=>c!=null&&n.append(c));return n}
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const fmt=t=>{const[a,m]=t.split(":");return((a%12)||12)+":"+m+(a<12?" AM":" PM")};
+const mins=t=>{const[a,m]=t.split(":");return a*60+ +m};
+
+if(cfg.apiKey.startsWith("PASTE")){$("auth").hidden=false;$("aerr").textContent="Add your Firebase config near the bottom of index.html to start."}
+else start();
+
+function start(){
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+let U=null,hl=null,stops=[];
+const D={tasks:[],reminders:[],schedule:[],places:[],facts:[]};
+const path=n=>collection(db,"users",U.uid,n);
+const add=(n,o)=>addDoc(path(n),{...o,ts:Date.now()});
+const upd=(n,id,o)=>updateDoc(doc(db,"users",U.uid,n,id),o);
+const del=(n,id)=>deleteDoc(doc(db,"users",U.uid,n,id));
+const name=()=>(auth.currentUser&&(auth.currentUser.displayName||(auth.currentUser.email||"").split("@")[0]))||"friend";
+
+/* ---------- auth ---------- */
+const fail=e=>{$("aerr").textContent=String(e.code||"error").replace("auth/","").replace(/-/g," ")+"."};
+$("in").onclick=()=>signInWithEmailAndPassword(auth,$("ae").value.trim(),$("ap").value).catch(fail);
+$("up").onclick=async()=>{try{const c=await createUserWithEmailAndPassword(auth,$("ae").value.trim(),$("ap").value);const n=$("an").value.trim();if(n)await updateProfile(c.user,{displayName:n})}catch(e){fail(e)}};
+$("gg").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(fail);
+$("out").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{
+  stops.forEach(s=>s());stops=[];U=u;
+  $("auth").hidden=!!u;$("app").hidden=!u;
+  if(!u)return;
+  $("aerr").textContent="";
+  Object.keys(D).forEach(n=>stops.push(onSnapshot(path(n),s=>{D[n]=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));({tasks:rT,reminders:rR,schedule:rS,places:rP,facts:()=>{}})[n]()})));
+  stops.push(onSnapshot(query(collection(db,"messages"),orderBy("ts","desc"),limit(50)),s=>rM(s.docs.map(d=>d.data({serverTimestamps:"estimate"})).reverse()),()=>{$("merr").textContent="Couldn’t load messages."}));
+  const beat=()=>setDoc(doc(db,"presence",U.uid),{ts:Date.now()}).catch(()=>{});beat();const bi=setInterval(beat,30000);stops.push(()=>clearInterval(bi));
+  let seen=[];const show=()=>{$("online").textContent=Math.max(1,seen.filter(t=>t>Date.now()-70000).length)+" online"};
+  stops.push(onSnapshot(collection(db,"presence"),s=>{seen=s.docs.map(d=>d.data().ts||0);show()}));
+  const si=setInterval(show,15000);stops.push(()=>clearInterval(si));
+  if(!$("log").children.length)say("b","Hello, "+name()+"! Ask me about your next class, tasks, or a place on campus. Say help for more.");
+});
+
+/* ---------- tabs ---------- */
+const views=[...document.querySelectorAll("[data-v]")];
+function show(v){views.forEach(s=>s.hidden=s.dataset.v!==v);[...$("nav").children].forEach(b=>b.setAttribute("aria-current",b.textContent===v))}
+views.forEach(s=>$("nav").append(h("button",{type:"button",onclick:()=>show(s.dataset.v)},s.dataset.v)));
+show("Chat");
+
+/* ---------- renderers ---------- */
+const row=(txt,sub,x,cls,pre)=>h("div",{class:"li "+(cls||"")},pre,h("span",{},txt,sub?h("small",{}," "+sub):null),x&&h("button",{class:"g",type:"button","aria-label":"Delete",onclick:x},"×"));
+function rT(){$("tl").replaceChildren(...(D.tasks.length?D.tasks.map(k=>row(k.text,k.due&&"due "+k.due,()=>del("tasks",k.id),k.done?"d":"",h("input",{type:"checkbox","aria-label":"Done",...(k.done?{checked:""}:{}),onchange:e=>upd("tasks",k.id,{done:e.target.checked})}))):[h("p",{class:"mute"},"No tasks yet.")]))}
+function rR(){$("rl").replaceChildren(...(D.reminders.length?D.reminders.map(r=>row(r.text,new Date(r.at).toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),()=>del("reminders",r.id),r.fired?"d":"")):[h("p",{class:"mute"},"No reminders.")]))}
+function rS(){const s=D.schedule.slice().sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||mins(a.start)-mins(b.start));$("sl").replaceChildren(...(s.length?s.map(c=>row(c.subject,c.day.slice(0,3)+" "+fmt(c.start)+" to "+fmt(c.end)+(c.room?", "+c.room:""),()=>del("schedule",c.id))):[h("p",{class:"mute"},"No classes yet.")]))}
+function rP(){
+  const m=$("map"),N="http://www.w3.org/2000/svg";m.replaceChildren();
+  const e=(t,a,tx)=>{const n=document.createElementNS(N,t);for(const k in a)n.setAttribute(k,a[k]);if(tx)n.textContent=tx;m.append(n)};
+  for(let i=50;i<300;i+=50)e("line",{x1:i,y1:0,x2:i,y2:200,style:"stroke:var(--line)"});
+  for(let i=50;i<200;i+=50)e("line",{x1:0,y1:i,x2:300,y2:i,style:"stroke:var(--line)"});
+  D.places.forEach(p=>{const on=p.name===hl;e("circle",{cx:p.x,cy:p.y,r:on?7:4,style:"fill:"+(on?"var(--bad)":"var(--acc)")});e("text",{x:Math.min(p.x+8,230),y:p.y+4,style:"font-size:10px;fill:var(--ink)"},p.name)});
+  $("pl").replaceChildren(...D.places.map(p=>row(p.name,"",()=>del("places",p.id))))
+}
+function rM(list){const b=$("msgs");b.replaceChildren(...(list.length?list.map(m=>row(m.text,"— "+(m.uid===U.uid?"you":m.name))):[h("p",{class:"mute"},"No messages yet. Say hi.")]));b.scrollTop=b.scrollHeight}
+
+/* ---------- forms ---------- */
+const sub=(id,fn)=>$(id).onsubmit=e=>{e.preventDefault();fn()};
+sub("tf",()=>{const v=$("tt").value.trim();if(!v)return;add("tasks",{text:v,due:$("td").value,done:false});$("tt").value=$("td").value=""});
+sub("rf",()=>{const v=$("rt").value.trim(),at=new Date($("ra").value).getTime();if(!v||isNaN(at))return;add("reminders",{text:v,at,fired:false});$("rt").value=$("ra").value=""});
+sub("sf",()=>{const j=$("sj").value.trim();if(!j||mins($("se").value)<=mins($("ss").value))return;add("schedule",{day:$("sd").value,start:$("ss").value,end:$("se").value,subject:j,room:$("sr").value.trim()});$("sj").value=$("sr").value=""});
+sub("mf",()=>{const v=$("mi").value.trim();if(!v)return;$("mi").value="";$("merr").textContent="";addDoc(collection(db,"messages"),{uid:U.uid,name:name().slice(0,40),text:v.slice(0,500),ts:serverTimestamp()}).catch(()=>{$("merr").textContent="Message not sent."})});
+$("map").onclick=ev=>{const n=$("mn").value.trim();if(!n){$("mn").focus();return}const r=$("map").getBoundingClientRect();hl=n;add("places",{name:n,x:Math.round((ev.clientX-r.left)/r.width*300),y:Math.round((ev.clientY-r.top)/r.height*200)});$("mn").value=""};
+
+/* ---------- chat brain ---------- */
+function say(w,t){$("log").append(h("div",{class:"m "+w},t));$("log").scrollTop=1e9}
+sub("cf",async()=>{const v=$("ci").value.trim();if(!v)return;$("ci").value="";say("u",v);try{say("b",await brain(v))}catch(e){say("b","Something went wrong. Try again.")}});
+const HELP="I can:\n• Tell the date and time\n• Do math: 12 * (3 + 4), 2^10, sqrt 144, sin 30\n• Answer “next class”\n• Manage tasks: add task Read chapter 3, tasks, done 1\n• Set reminders: remind me to submit in 30 minutes\n• Find places: where is the library?\n• Learn facts: “the library closes at 8 PM”, then ask about it\n• Forget facts: forget library";
+function fact(t){const q=t.replace(/^(what is|what’s|what's|who is|where is|tell me|do you know)\s+/,"").replace(/^(the|a|an)\s+/,"");const f=D.facts.find(x=>x.k===q)||D.facts.filter(x=>x.k.length>2&&t.includes(x.k)).sort((a,b)=>b.k.length-a.k.length)[0];return f&&f.v}
+function nextClass(){
+  const S=D.schedule;if(!S.length)return"Your schedule is empty. Add classes in the Schedule tab.";
+  const now=new Date(),cur=now.getHours()*60+now.getMinutes(),on=d=>S.filter(c=>c.day===DAYS[d]).sort((a,b)=>mins(a.start)-mins(b.start)),td=on(now.getDay());
+  const cl=c=>c.subject+" at "+fmt(c.start)+(c.room?" in "+c.room:""),now_=td.find(c=>mins(c.start)<=cur&&cur<mins(c.end)),nx=td.find(c=>mins(c.start)>cur);
+  if(now_)return"You’re in "+now_.subject+" until "+fmt(now_.end)+"."+(nx?" Next: "+cl(nx)+".":"");
+  if(nx)return"Next class: "+cl(nx)+".";
+  for(let k=1;k<=7;k++){const d=(now.getDay()+k)%7,c=on(d)[0];if(c)return"No more classes today. Next: "+cl(c)+" on "+(k===1?"tomorrow":DAYS[d])+"."}
+  return"No more classes today."
+}
+function calc(src){
+  const s=src.toLowerCase().replace(/\s+/g,"").replace(/=$/,"");let i=0;
+  const F={sqrt:Math.sqrt,sin:x=>Math.sin(x*Math.PI/180),cos:x=>Math.cos(x*Math.PI/180),tan:x=>Math.tan(x*Math.PI/180),log:Math.log10,ln:Math.log,exp:Math.exp,abs:Math.abs};
+  const ex=()=>{let v=tm();while(s[i]==="+"||s[i]==="-"){const o=s[i++],r=tm();v=o==="+"?v+r:v-r}return v};
+  const tm=()=>{let v=pw();while("*/%".includes(s[i]||" ")){const o=s[i++],r=pw();if(o==="/"&&r===0)throw Error("div0");v=o==="*"?v*r:o==="/"?v/r:v%r}return v};
+  const pw=()=>{const b=un();if(s[i]==="^"){i++;return Math.pow(b,pw())}return b};
+  const un=()=>s[i]==="-"?(i++,-un()):s[i]==="+"?(i++,un()):at();
+  const at=()=>{
+    if(s[i]==="("){i++;const v=ex();if(s[i]!==")")throw Error("bad");i++;return v}
+    let m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(m){i+=m[0].length;return parseFloat(m[0])}
+    m=/^[a-z]+/.exec(s.slice(i));
+    if(m){const n=m[0];i+=n.length;if(n==="pi")return Math.PI;if(F[n]){const a=s[i]==="("?(i++,(()=>{const v=ex();if(s[i]!==")")throw Error("bad");i++;return v})()):un();if(n==="sqrt"&&a<0)throw Error("sqrt");if((n==="log"||n==="ln")&&a<=0)throw Error("log");return F[n](a)}}
+    throw Error("bad")};
+  const out=ex();if(i<s.length)throw Error("bad");return out
+}
+function tryMath(raw){
+  const q=raw.toLowerCase().replace(/^(what is|what’s|what's|calculate|compute|solve)\s+/,"");
+  if(!/\d/.test(q)||!/^[\d\s.+\-*/^()%a-z=]+$/.test(q)||!/[+\-*/^%]|sqrt|sin|cos|tan|log|ln|exp|abs/.test(q))return null;
+  try{const r=calc(q);return isFinite(r)?String(Math.round(r*1e10)/1e10):null}
+  catch(e){return{div0:"You can’t divide by zero.",sqrt:"Square root of a negative number isn’t supported.",log:"Logarithms need a positive number."}[e.message]||null}
+}
+async function brain(raw){
+  const t=raw.toLowerCase().replace(/[?!.]+$/,"").trim();let m;
+  if(/^(hi|hello|hey|kumusta)$/.test(t))return"Hello, "+name()+"! What do you need?";
+  if(/^(thanks|thank you)$/.test(t))return"Anytime.";
+  if(/^(time|date|what time is it|what is the date|date and time)$/.test(t))return new Date().toLocaleString("en-PH",{dateStyle:"full",timeStyle:"short"});
+  if(/^(help|what can you do)$/.test(t))return HELP;
+  if(/\bnext class\b/.test(t))return nextClass();
+  if(/^(tasks|my tasks|show tasks)$/.test(t))return D.tasks.length?D.tasks.map((k,i)=>(i+1)+". "+(k.done?"[x] ":"[ ] ")+k.text).join("\n"):"No tasks yet. Say add task followed by what you need to do.";
+  if(m=/^(?:add task|task)\s+(.+)$/i.exec(raw)){await add("tasks",{text:m[1],due:"",done:false});return"Added: "+m[1]}
+  if(m=/^(?:done|complete)\s+(\d+)$/.exec(t)){const k=D.tasks[m[1]-1];if(k){await upd("tasks",k.id,{done:true});return"Done: "+k.text}}
+  if(m=/^remind me (?:to |about )?(.+?)\s+in\s+(\d+)\s*(sec|second|min|minute|hour|hr|day)s?$/i.exec(raw)){const u={sec:1e3,second:1e3,min:6e4,minute:6e4,hour:36e5,hr:36e5,day:864e5}[m[3].toLowerCase()];await add("reminders",{text:m[1],at:Date.now()+m[2]*u,fired:false});return"I’ll remind you to "+m[1]+". Keep this page open."}
+  if(m=/^(?:forget|delete)\s+(.+)$/i.exec(raw)){const k=m[1].toLowerCase(),f=D.facts.find(x=>x.k===k);if(f){await del("facts",f.id);return"Forgot “"+k+"”."}return"I don’t have “"+k+"” saved."}
+  const r=tryMath(raw);if(r!==null)return r;
+  const pl=D.places.find(p=>t.includes(p.name.toLowerCase()));
+  if(pl&&/^(where|nasaan|saan)/.test(t)){hl=pl.name;rP();const f=fact(t);return(f?f+"\n":"")+"I marked “"+pl.name+"” on the Map tab."}
+  if(/^(what|who|where|when|how|nasaan|saan|kelan|ano|sino)\b/.test(t)||/\?$/.test(raw))return fact(t)||"I don’t know that yet. Teach me by saying “library closes at 8 PM”.";
+  if(m=/^(.+?)\s+(is|are|was|means|equals|closes|opens)\s+(.+)$/i.exec(raw)){const k=m[1].toLowerCase().trim().replace(/^(the|a|an)\s+/,""),v=m[2].match(/^(closes|opens)$/i)?m[2]+" "+m[3]:m[3];await setDoc(doc(db,"users",U.uid,"facts",encodeURIComponent(k).slice(0,150)),{k,v,ts:Date.now()});return"Got it. I’ll remember that."}
+  return fact(t)||"I’m not sure what you mean. Say help to see what I can do."
+}
+
+/* ---------- clock and reminders ---------- */
+const toast=t=>{$("tx").textContent=t;$("toast").style.display="flex";document.title="Reminder · Denise"};
+$("tc").onclick=()=>{$("toast").style.display="none";document.title="Denise"};
+setInterval(()=>{
+  $("clock").textContent=new Date().toLocaleString("en-PH",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+  if(!U)return;
+  D.reminders.forEach(r=>{if(!r.fired&&r.at<=Date.now()){r.fired=true;upd("reminders",r.id,{fired:true});say("b","Reminder: "+r.text);toast("Reminder: "+r.text)}})
+},1000);
+}
+</script>
+</body>
+</html>
